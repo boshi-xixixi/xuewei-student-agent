@@ -136,14 +136,20 @@ EOF
     fi
     ensure_env_value "ADMIN_EMAIL" "${admin_email}"
 
-    # 前缀保证同时包含字母和数字；公开示例密码也会被替换为随机值。
-    if is_placeholder_secret "$(env_value "ADMIN_INITIAL_PASSWORD")"; then
+    # 新配置缺少该键时生成随机密码；只替换公开示例占位值。
+    # 用户主动清空的空值会被保留，避免每次重启都重新生成管理员密码。
+    if ! env_key_exists "ADMIN_INITIAL_PASSWORD"; then
         command -v openssl >/dev/null 2>&1 || fail "未找到 openssl，无法生成管理员密码"
-        if env_key_exists "ADMIN_INITIAL_PASSWORD"; then
-            replace_env_value "ADMIN_INITIAL_PASSWORD" "Xw$(openssl rand -hex 12)"
-        else
-            ensure_env_value "ADMIN_INITIAL_PASSWORD" "Xw$(openssl rand -hex 12)"
-        fi
+        ensure_env_value "ADMIN_INITIAL_PASSWORD" "Xw$(openssl rand -hex 12)"
+    else
+        local admin_password
+        admin_password="$(env_value "ADMIN_INITIAL_PASSWORD")"
+        case "${admin_password}" in
+            ChangeMe*|replace-with-*)
+                command -v openssl >/dev/null 2>&1 || fail "未找到 openssl，无法生成管理员密码"
+                replace_env_value "ADMIN_INITIAL_PASSWORD" "Xw$(openssl rand -hex 12)"
+                ;;
+        esac
     fi
 
     ensure_env_value "WEB_PORT" "${WEB_PORT:-8080}"

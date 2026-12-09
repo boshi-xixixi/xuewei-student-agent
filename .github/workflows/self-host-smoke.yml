@@ -1,0 +1,99 @@
+name: 自托管 Compose 冒烟
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compose-smoke:
+    name: 干净 Ubuntu 上构建、迁移、启动并登录
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 生成一次性本地配置
+        run: |
+          ./scripts/self-host.sh init
+          chmod 600 .env
+
+      - name: 构建并启动全部服务
+        run: docker compose up -d --build
+
+      - name: 等待学生端与注册状态接口就绪
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/api/v1/auth/registration-status >/tmp/registration.json; then
+              cat /tmp/registration.json
+              exit 0
+            fi
+            sleep 5
+          done
+          echo '服务未在 300 秒内就绪'
+          docker compose ps
+          docker compose logs --tail=200 api worker web
+          exit 1
+
+      - name: 检查页面、管理端与管理员登录
+        run: |
+          curl -fsS http://127.0.0.1:8080/ -o /tmp/student-index.html
+          curl -fsS http://127.0.0.1:8080/admin/ -o /tmp/admin-index.html
+          python3 - <<'PY'
+          import json
+          import urllib.request
+          from pathlib import Path
+
+          values = {}
+          for line in Path('.env').read_text().splitlines():
+              if line and not line.startswith('#') and '=' in line:
+                  key, value = line.split('=', 1)
+                  values[key] = value
+
+          payload = json.dumps({
+              'email': values['ADMIN_EMAIL'],
+              'password': values['ADMIN_INITIAL_PASSWORD'],
+              'platform': 'compose-smoke',
+          }).encode()
+          request = urllib.request.Request(
+              'http://127.0.0.1:8080/api/v1/auth/login',
+              data=payload,
+              headers={'Content-Type': 'application/json'},
+              method='POST',
+          )
+          with urllib.request.urlopen(request, timeout=30) as response:
+              session = json.load(response)
+          assert session['user']['role'] == 'admin'
+          token = session['access_token']
+          request = urllib.request.Request(
+              'http://127.0.0.1:8080/api/v1/users/me',
+              headers={'Authorization': f'Bearer {token}'},
+          )
+          with urllib.request.urlopen(request, timeout=30) as response:
+              me = json.load(response)
+          assert me['email'].lower() == values['ADMIN_EMAIL'].lower()
+          print('admin login and /users/me: PASS')
+          PY
+
+      - name: 检查 Worker 健康状态
+        run: |
+          worker_id=$(docker compose ps -q worker)
+          for i in $(seq 1 18); do
+            status=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$worker_id")
+            echo "worker health: $status"
+            [ "$status" = healthy ] && exit 0
+            sleep 10
+          done
+          docker compose logs --tail=150 worker
+          exit 1
+
+      - name: 失败时输出诊断信息
+        if: failure()
+        run: |
+          docker compose ps
+          docker compose logs --tail=300 api worker web db redis
+
+      - name: 清理容器和数据卷
+        if: always()
+        run: docker compose down -v --remove-orphans
