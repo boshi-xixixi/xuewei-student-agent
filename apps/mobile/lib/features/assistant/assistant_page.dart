@@ -22,14 +22,18 @@ import '../../domain/assistant.dart';
 import '../../domain/models.dart';
 import '../../domain/repositories.dart';
 import 'assistant_action_card.dart';
+import 'learning_skills_panel.dart';
 import 'next_actions.dart';
 
 /// 问答页
 class AssistantPage extends ConsumerStatefulWidget {
-  const AssistantPage({super.key, this.initialQuestion});
+  const AssistantPage({super.key, this.initialQuestion, this.initialCourseId});
 
   /// 从课程详情等页面带入的首问；只自动发送一次。
   final String? initialQuestion;
+
+  /// 从课程详情带入的课程上下文，同时用于普通问答和学习技能。
+  final String? initialCourseId;
 
   @override
   ConsumerState<AssistantPage> createState() => _AssistantPageState();
@@ -45,6 +49,7 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
   bool _initialAsked = false;
   String? _conversationId;
   String? _courseId;
+  bool _learningVisible = false;
   bool _answerJustCompleted = false;
 
   /// 问答页学委情绪：思考中认真，失败时担心，完成后短暂开心。
@@ -78,6 +83,7 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
   @override
   void initState() {
     super.initState();
+    _courseId = widget.initialCourseId;
     final question = widget.initialQuestion;
     if (question != null && question.trim().isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -314,6 +320,21 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
                   Gap.xl,
                 ),
                 children: <Widget>[
+                  if (_learningVisible)
+                    LearningSkillsPanel(
+                      initialCourseId: _courseId,
+                      onClose: () => setState(() => _learningVisible = false),
+                      onCourseChanged: (courseId) {
+                        if (_courseId != courseId) {
+                          setState(() => _courseId = courseId);
+                        }
+                      },
+                    )
+                  else
+                    _LearningSkillEntry(
+                      courseId: _courseId,
+                      onTap: () => setState(() => _learningVisible = true),
+                    ),
                   if (_entries.isEmpty) _buildWelcome(c),
                   for (final entry in _entries) ...<Widget>[
                     _UserBubble(text: entry.question),
@@ -532,6 +553,60 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 欢迎区上方的学习技能入口；展开后才加载课程列表，避免影响普通问答首屏。
+class _LearningSkillEntry extends StatelessWidget {
+  const _LearningSkillEntry({required this.courseId, required this.onTap});
+
+  final String? courseId;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = XueweiColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Gap.md),
+      child: Pressable(
+        key: const ValueKey<String>('open-learning-skills'),
+        onTap: onTap,
+        borderRadius: Radii.cardBr,
+        child: AppCard(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Gap.lg,
+            vertical: Gap.md,
+          ),
+          child: Row(
+            children: <Widget>[
+              LineIcon(AppIcons.layers, size: 20, color: c.blue),
+              const SizedBox(width: Gap.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      '课件学习技能',
+                      style: AppText.bodyStrong.copyWith(color: c.ink),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      courseId == null || courseId!.isEmpty
+                          ? '课件自测 · 费曼讲解，依据已解析课件练习'
+                          : '已带入课程 · 课件自测 · 费曼讲解',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.caption.copyWith(color: c.pencil),
+                    ),
+                  ],
+                ),
+              ),
+              LineIcon(AppIcons.chevronRight, size: 16, color: c.pencilFaint),
+            ],
+          ),
         ),
       ),
     );

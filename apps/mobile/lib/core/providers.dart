@@ -16,12 +16,15 @@ import '../data/remote/api_client.dart';
 import '../data/remote/experiment_repository.dart';
 import '../data/remote/http_assistant_repository.dart';
 import '../data/remote/http_file_tool_repository.dart';
+import '../data/remote/http_learning_skill_repository.dart';
 import '../data/remote/http_legal_repository.dart';
 import '../data/remote/http_material_repository.dart';
 import '../data/remote/http_repositories.dart';
 import '../data/remote/http_study_repository.dart';
 import '../domain/assistant.dart';
 import '../domain/auth.dart';
+import '../domain/learning_skill.dart';
+import '../domain/learning_skill_repository.dart';
 import '../domain/legal.dart';
 import '../domain/study_records.dart';
 import '../domain/material.dart';
@@ -167,6 +170,17 @@ final assistantRepositoryProvider = Provider<AssistantRepository>(
       ? const MockAssistantRepository()
       : HttpAssistantRepository(ref.watch(apiClientProvider)),
 );
+
+/// 课件学习技能独立仓库；不复用、也不改变普通问答的 Mock 行为。
+final learningSkillRepositoryProvider = Provider<LearningSkillRepository>(
+  (ref) => HttpLearningSkillRepository(ref.watch(apiClientProvider)),
+);
+
+/// 服务端技能目录；页面在目录加载失败时使用同契约的内置说明，不阻塞练习。
+final learningSkillsProvider = FutureProvider<List<LearningSkill>>((ref) async {
+  final skills = await ref.watch(learningSkillRepositoryProvider).skills();
+  return skills.isEmpty ? LearningSkill.builtIn : skills;
+});
 
 /// 课程资料仓库；Mock 模式暂不提供文件上传，避免产生虚假文件。
 final materialRepositoryProvider = Provider<MaterialRepository>((ref) {

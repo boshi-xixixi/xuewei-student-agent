@@ -7088,6 +7088,84 @@
         ]
       }
     },
+    "/api/v1/assistant/skills": {
+      "get": {
+        "tags": [
+          "学习技能"
+        ],
+        "summary": "可用学习技能目录",
+        "description": "返回内置技能；目录公开给登录用户，暂不加载第三方可执行代码。",
+        "operationId": "list_skills_api_v1_assistant_skills_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LearningSkillOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Skills Api V1 Assistant Skills Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/assistant/skills/chat": {
+      "post": {
+        "tags": [
+          "学习技能"
+        ],
+        "summary": "基于本课课件开展学习活动",
+        "description": "校验课程和资料归属后生成结构化练习；模型不能直接写复习卡或计划。",
+        "operationId": "skill_chat_api_v1_assistant_skills_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearningSkillRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningSkillResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/recordings/quota": {
       "get": {
         "tags": [
@@ -15339,6 +15417,39 @@
         "title": "FeedbackOut",
         "description": "反馈输出。"
       },
+      "FeynmanGuideOut": {
+        "properties": {
+          "concept": {
+            "type": "string",
+            "title": "Concept"
+          },
+          "checks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Checks"
+          },
+          "follow_up_prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up Prompt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "concept"
+        ],
+        "title": "FeynmanGuideOut",
+        "description": "费曼讲解后的追问清单，不代替学生完成理解过程。"
+      },
       "FileJobListMeta": {
         "properties": {
           "page": {
@@ -16705,6 +16816,51 @@
         "title": "KnowledgeStatOut",
         "description": "按课程或知识点聚合的掌握度，仅用于安排复习。"
       },
+      "LearningContentOut": {
+        "properties": {
+          "skill_id": {
+            "type": "string",
+            "enum": [
+              "quiz",
+              "feynman"
+            ],
+            "title": "Skill Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "instruction": {
+            "type": "string",
+            "title": "Instruction"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuizQuestionOut"
+            },
+            "type": "array",
+            "title": "Questions"
+          },
+          "feynman": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeynmanGuideOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "skill_id",
+          "title",
+          "instruction"
+        ],
+        "title": "LearningContentOut",
+        "description": "与具体技能对应的结构化学习内容；普通问答不会返回该字段。"
+      },
       "LearningMemoryOut": {
         "properties": {
           "enabled": {
@@ -16743,6 +16899,159 @@
         "type": "object",
         "title": "LearningMemoryUpdate",
         "description": "整份保存学习记忆，避免逐条编辑时产生部分更新。"
+      },
+      "LearningSkillOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "quiz",
+              "feynman"
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "input_placeholder": {
+            "type": "string",
+            "title": "Input Placeholder"
+          },
+          "suggested_prompt": {
+            "type": "string",
+            "title": "Suggested Prompt"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "requires_course": {
+            "type": "boolean",
+            "title": "Requires Course",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "method",
+          "input_placeholder",
+          "suggested_prompt",
+          "version"
+        ],
+        "title": "LearningSkillOut",
+        "description": "一个可被学生手动选择的学习方法流程。"
+      },
+      "LearningSkillRequest": {
+        "properties": {
+          "skill_id": {
+            "type": "string",
+            "enum": [
+              "quiz",
+              "feynman"
+            ],
+            "title": "Skill Id"
+          },
+          "course_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Course Id"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 2,
+            "title": "Question"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/AssistantHistoryMessage"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "History"
+          },
+          "material_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Material Ids"
+          },
+          "question_count": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Question Count",
+            "default": 3
+          }
+        },
+        "type": "object",
+        "required": [
+          "skill_id",
+          "course_id",
+          "question"
+        ],
+        "title": "LearningSkillRequest",
+        "description": "一次限定在本人课程课件范围内的学习技能请求。"
+      },
+      "LearningSkillResponse": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/AssistantSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "skill_id": {
+            "type": "string",
+            "enum": [
+              "quiz",
+              "feynman"
+            ],
+            "title": "Skill Id"
+          },
+          "course_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Course Id"
+          },
+          "learning": {
+            "$ref": "#/components/schemas/LearningContentOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer",
+          "model",
+          "skill_id",
+          "course_id",
+          "learning"
+        ],
+        "title": "LearningSkillResponse",
+        "description": "技能回答、经校验的课件来源和可交互学习内容。"
       },
       "LegalDocumentOut": {
         "properties": {
@@ -19549,6 +19858,57 @@
         "type": "object",
         "title": "QuestionUpdate",
         "description": "局部更新题目内容。"
+      },
+      "QuizQuestionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          },
+          "knowledge_point": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Point"
+          },
+          "source_ref": {
+            "type": "string",
+            "title": "Source Ref"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "prompt",
+          "answer",
+          "source_ref"
+        ],
+        "title": "QuizQuestionOut",
+        "description": "一道先回忆、后查看答案的课件自测题。"
       },
       "QuotaOut": {
         "properties": {

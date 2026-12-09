@@ -24,6 +24,7 @@ from app.modules.exam.router import router as exam_router
 from app.modules.experiment.router import router as experiment_router
 from app.modules.file_tool.router import router as file_tool_router
 from app.modules.insights.router import router as insights_router
+from app.modules.learning.skills import router as learning_skills_router
 from app.modules.legal.router import router as legal_router
 from app.modules.material.router import router as material_router
 from app.modules.notice.router import router as notice_router
@@ -89,6 +90,7 @@ app.include_router(material_router, prefix=settings.api_v1_prefix)
 app.include_router(ddl_router, prefix=settings.api_v1_prefix)
 app.include_router(today_router, prefix=settings.api_v1_prefix)
 app.include_router(assistant_router, prefix=settings.api_v1_prefix)
+app.include_router(learning_skills_router, prefix=settings.api_v1_prefix)
 app.include_router(recording_router, prefix=settings.api_v1_prefix)
 app.include_router(realtime_router, prefix=settings.api_v1_prefix)
 app.include_router(notice_router, prefix=settings.api_v1_prefix)

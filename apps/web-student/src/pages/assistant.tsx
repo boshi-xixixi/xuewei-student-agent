@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useSearch } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { ApiError, request, type Schemas } from "@xuewei/api-client";
-import { Card, Icon } from "@xuewei/ui";
+import { Button, Card, Icon } from "@xuewei/ui";
 import {
   ArrowUpRight,
   BookOpenCheck,
   CheckCircle2,
   FileText,
+  GraduationCap,
   History,
   Mail,
   MessageCircle,
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { LearningSkillsPanel } from "../components/learning-skills-panel";
 import { XueweiMascot } from "../components/xuewei-mascot";
 import { formatDateTime } from "../lib/format";
 import { buildNextActions } from "../lib/next-actions";
@@ -63,6 +65,7 @@ export function AssistantPage() {
   const queryClient = useQueryClient();
   // 从课程详情等入口带入问题；只预填，不自动发送，避免未经确认消耗模型调用。
   const [question, setQuestion] = useState(search.q ?? "");
+  const [learningOpen, setLearningOpen] = useState(Boolean(courseId));
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastRequest, setLastRequest] = useState<LastRequest | null>(null);
@@ -70,6 +73,12 @@ export function AssistantPage() {
   const bottomRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const actions = useContextActions();
+  const courses = useQuery({
+    queryKey: ["courses"],
+    queryFn: () => request("get", "/api/v1/courses"),
+    staleTime: 60_000,
+  });
+  const navigate = useNavigate();
 
   /**
    * 消息数量或等待状态变化后滚到最新一条。
@@ -219,6 +228,28 @@ export function AssistantPage() {
           ) : null}
         </div>
       </header>
+
+      <div className="flex justify-end">
+        <Button variant="ghost" size="sm" onClick={() => setLearningOpen((open) => !open)}>
+          <Icon icon={GraduationCap} size="sm" />
+          {learningOpen ? "收起学习技能" : "自测 / 费曼讲解"}
+        </Button>
+      </div>
+
+      {learningOpen ? (
+        <LearningSkillsPanel
+          key={courseId ?? "no-course"}
+          courseId={courseId}
+          courses={courses.data ?? []}
+          onCourseChange={(nextCourseId) => {
+            void navigate({
+              to: "/assistant",
+              search: { courseId: nextCourseId || undefined, q: search.q },
+              replace: true,
+            });
+          }}
+        />
+      ) : null}
 
       {historyOpen ? (
         <ConversationHistory

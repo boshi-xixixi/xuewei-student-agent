@@ -2186,6 +2186,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assistant/skills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 可用学习技能目录
+         * @description 返回内置技能；目录公开给登录用户，暂不加载第三方可执行代码。
+         */
+        get: operations["list_skills_api_v1_assistant_skills_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/skills/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 基于本课课件开展学习活动
+         * @description 校验课程和资料归属后生成结构化练习；模型不能直接写复习卡或计划。
+         */
+        post: operations["skill_chat_api_v1_assistant_skills_chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/recordings/quota": {
         parameters: {
             query?: never;
@@ -5222,6 +5262,18 @@ export interface components {
             created_at: string;
         };
         /**
+         * FeynmanGuideOut
+         * @description 费曼讲解后的追问清单，不代替学生完成理解过程。
+         */
+        FeynmanGuideOut: {
+            /** Concept */
+            concept: string;
+            /** Checks */
+            checks?: string[];
+            /** Follow Up Prompt */
+            follow_up_prompt?: string | null;
+        };
+        /**
          * FileJobListMeta
          * @description 任务列表分页信息。
          */
@@ -5726,6 +5778,24 @@ export interface components {
             accuracy?: number | null;
         };
         /**
+         * LearningContentOut
+         * @description 与具体技能对应的结构化学习内容；普通问答不会返回该字段。
+         */
+        LearningContentOut: {
+            /**
+             * Skill Id
+             * @enum {string}
+             */
+            skill_id: "quiz" | "feynman";
+            /** Title */
+            title: string;
+            /** Instruction */
+            instruction: string;
+            /** Questions */
+            questions?: components["schemas"]["QuizQuestionOut"][];
+            feynman?: components["schemas"]["FeynmanGuideOut"] | null;
+        };
+        /**
          * LearningMemoryOut
          * @description 用户明确保存、可随时关闭的学习偏好；不包含聊天正文或系统推断。
          */
@@ -5750,6 +5820,84 @@ export interface components {
             enabled: boolean;
             /** Items */
             items?: string[];
+        };
+        /**
+         * LearningSkillOut
+         * @description 一个可被学生手动选择的学习方法流程。
+         */
+        LearningSkillOut: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "quiz" | "feynman";
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Method */
+            method: string;
+            /** Input Placeholder */
+            input_placeholder: string;
+            /** Suggested Prompt */
+            suggested_prompt: string;
+            /** Version */
+            version: string;
+            /**
+             * Requires Course
+             * @default true
+             */
+            requires_course: boolean;
+        };
+        /**
+         * LearningSkillRequest
+         * @description 一次限定在本人课程课件范围内的学习技能请求。
+         */
+        LearningSkillRequest: {
+            /**
+             * Skill Id
+             * @enum {string}
+             */
+            skill_id: "quiz" | "feynman";
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /** Question */
+            question: string;
+            /** History */
+            history?: components["schemas"]["AssistantHistoryMessage"][];
+            /** Material Ids */
+            material_ids?: string[];
+            /**
+             * Question Count
+             * @default 3
+             */
+            question_count: number;
+        };
+        /**
+         * LearningSkillResponse
+         * @description 技能回答、经校验的课件来源和可交互学习内容。
+         */
+        LearningSkillResponse: {
+            /** Answer */
+            answer: string;
+            /** Sources */
+            sources?: components["schemas"]["AssistantSource"][];
+            /** Model */
+            model: string;
+            /**
+             * Skill Id
+             * @enum {string}
+             */
+            skill_id: "quiz" | "feynman";
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            learning: components["schemas"]["LearningContentOut"];
         };
         /**
          * LegalDocumentOut
@@ -6749,6 +6897,24 @@ export interface components {
             knowledge_points?: string[] | null;
             /** Is Favorite */
             is_favorite?: boolean | null;
+        };
+        /**
+         * QuizQuestionOut
+         * @description 一道先回忆、后查看答案的课件自测题。
+         */
+        QuizQuestionOut: {
+            /** Id */
+            id: string;
+            /** Prompt */
+            prompt: string;
+            /** Answer */
+            answer: string;
+            /** Explanation */
+            explanation?: string | null;
+            /** Knowledge Point */
+            knowledge_point?: string | null;
+            /** Source Ref */
+            source_ref: string;
         };
         /**
          * QuotaOut
@@ -12569,6 +12735,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_skills_api_v1_assistant_skills_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningSkillOut"][];
+                };
+            };
+        };
+    };
+    skill_chat_api_v1_assistant_skills_chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearningSkillRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningSkillResponse"];
                 };
             };
             /** @description Validation Error */

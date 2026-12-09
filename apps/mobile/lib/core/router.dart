@@ -418,8 +418,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/assistant/chat',
         name: 'assistant',
-        builder: (context, state) =>
-            AssistantPage(initialQuestion: state.uri.queryParameters['q']),
+        builder: (context, state) => AssistantPage(
+          initialQuestion: state.uri.queryParameters['q'],
+          initialCourseId: state.uri.queryParameters['courseId'],
+        ),
       ),
     ],
   );
