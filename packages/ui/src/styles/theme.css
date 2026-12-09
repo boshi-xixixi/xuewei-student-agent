@@ -1,0 +1,210 @@
+/*
+ * 学委 · 设计 token（单一事实来源）
+ * 数值全部来自 设计规范.md，业务代码只引用 token，不写死色值与缓动。
+ */
+@import "tailwindcss";
+
+@theme {
+  /* ---------- 色彩：语义色指向 CSS 变量，便于深色模式整体切换 ---------- */
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-pencil: var(--pencil);
+  --color-pen: var(--pen);
+  --color-amber: var(--amber);
+  --color-redpen: var(--redpen);
+  --color-ok: var(--ok);
+
+  /* 描边与分隔线：浅色用铅笔灰加透明度，深色在 :root 里换成更亮的变量 */
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-soft: var(--line-soft);
+
+  /* 钢笔蓝 / 红笔的浅底，用于标签与选中态背景 */
+  --color-pen-soft: var(--pen-soft);
+  --color-redpen-soft: var(--redpen-soft);
+
+  /* 主按钮文字色：浅色白字、深色深字，随钢笔蓝亮度一起切换 */
+  --color-on-pen: var(--on-pen);
+
+  /* 表格行 hover 与表头底色，深色下是提亮而非压暗 */
+  --color-row-hover: var(--row-hover);
+  --color-table-head: var(--table-head);
+
+  /*
+   * 反色层：用于「克制原则」这类始终保持深底浅字的区块。
+   * 不能用 bg-ink / text-paper——深色模式下 ink 与 paper 会互换，整个区块会反转。
+   */
+  --color-inverse: #1c1b19;
+  --color-on-inverse: #f2efe8;
+  --color-on-inverse-muted: rgba(242, 239, 232, 0.62);
+  --color-on-inverse-line: rgba(242, 239, 232, 0.2);
+
+  /* ---------- 圆角：禁止大于 8px（头像与手机画框除外） ---------- */
+  --radius-card: 8px;
+  --radius-btn: 6px;
+  --radius-tag: 3px;
+
+  /* ---------- 字体：系统栈，零外链 ---------- */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    sans-serif;
+  /* 标题使用本机中文衬线，零外链；比粗黑系统字更有纸面编辑感 */
+  --font-display: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+
+  /* ---------- 字号：与设计规范字号表一一对应 ---------- */
+  --text-page-title: 32px;
+  --text-page-title--line-height: 1.2;
+  --text-metric: 34px;
+  --text-metric--line-height: 1.1;
+  --text-card-title: 15px;
+  --text-card-title--line-height: 1.4;
+  --text-body: 14px;
+  --text-body--line-height: 1.55;
+  --text-hint: 13px;
+  --text-hint--line-height: 1.5;
+  --text-tag: 11px;
+  --text-tag--line-height: 1.3;
+
+  /* ---------- 缓动：覆盖 Tailwind 内置同名 token ---------- */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-sharp: cubic-bezier(0.4, 0, 1, 1);
+
+  /* ---------- 唯一允许的阴影：卡片悬停微抬 ---------- */
+  --shadow-lift: 0 10px 30px rgba(28, 27, 25, 0.055);
+}
+
+/* ---------- 浅色（默认） ---------- */
+:root {
+  --paper: #f7f6f2;
+  --surface: #ffffff;
+  --ink: #1c1b19;
+  --pencil: #8a857c;
+  --pen: #2f5bea;
+  --amber: #ffe27a;
+  --redpen: #c94a32;
+  --ok: #2f8a4c;
+
+  --line: rgba(138, 133, 124, 0.14);
+  --line-strong: rgba(138, 133, 124, 0.32);
+  --line-soft: rgba(138, 133, 124, 0.08);
+  --pen-soft: rgba(47, 91, 234, 0.1);
+  --redpen-soft: rgba(201, 74, 50, 0.1);
+
+  /* 主按钮上的文字：浅色模式用白字（钢笔蓝 #2F5BEA 对比度约 5.6） */
+  --on-pen: #ffffff;
+
+  /* 表格行 hover：浅色轻微压暗，深色轻微提亮，而不是直接用 paper 造成反向效果 */
+  --row-hover: rgba(28, 27, 25, 0.035);
+  --table-head: rgba(28, 27, 25, 0.025);
+  --skeleton-from: rgba(138, 133, 124, 0.1);
+  --skeleton-mid: rgba(138, 133, 124, 0.22);
+
+  /* ---------- 动效时长与错峰：业务样式只引用这些变量 ---------- */
+  --dur-instant: 90ms;
+  --dur-fast: 160ms;
+  --dur-base: 220ms;
+  --dur-slow: 360ms;
+  --dur-page: 280ms;
+  --stagger: 36ms;
+
+  color-scheme: light;
+}
+
+/*
+ * 深色模式。
+ * 不是简单反色：纸底压到近黑，卡片提到 #201e1b 形成清晰层次；
+ * 次要文字、红笔、成功绿、描边全部重新提亮，保证在卡片上也有 4.5:1 以上；
+ * 钢笔蓝变浅后，主按钮改用深色文字，否则白字 on 浅蓝只有 3.1:1。
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #141311;
+    --surface: #201e1b;
+    --ink: #f3f0e9;
+    --pencil: #ada69b;
+    --pen: #93abff;
+    --redpen: #f08a72;
+    --ok: #66c786;
+
+    --line: rgba(242, 239, 232, 0.13);
+    --line-strong: rgba(242, 239, 232, 0.26);
+    --line-soft: rgba(242, 239, 232, 0.07);
+    --pen-soft: rgba(147, 171, 255, 0.14);
+    --redpen-soft: rgba(240, 138, 114, 0.14);
+
+    /* 浅蓝底配深墨字，对比度约 8.5:1 */
+    --on-pen: #10131c;
+
+    --shadow-lift: 0 12px 32px rgba(0, 0, 0, 0.28);
+
+    --row-hover: rgba(242, 239, 232, 0.05);
+    --table-head: rgba(242, 239, 232, 0.035);
+    --skeleton-from: rgba(242, 239, 232, 0.07);
+    --skeleton-mid: rgba(242, 239, 232, 0.15);
+
+    color-scheme: dark;
+  }
+}
+
+/* 用户在设置中显式选择深色时，不再依赖系统媒体查询 */
+:root[data-theme="dark"] {
+  --paper: #141311;
+  --surface: #201e1b;
+  --ink: #f3f0e9;
+  --pencil: #ada69b;
+  --pen: #93abff;
+  --redpen: #f08a72;
+  --ok: #66c786;
+
+  --line: rgba(242, 239, 232, 0.13);
+  --line-strong: rgba(242, 239, 232, 0.26);
+  --line-soft: rgba(242, 239, 232, 0.07);
+  --pen-soft: rgba(147, 171, 255, 0.14);
+  --redpen-soft: rgba(240, 138, 114, 0.14);
+
+  --on-pen: #10131c;
+  --shadow-lift: 0 6px 20px rgba(0, 0, 0, 0.35);
+  --row-hover: rgba(242, 239, 232, 0.05);
+  --table-head: rgba(242, 239, 232, 0.035);
+  --skeleton-from: rgba(242, 239, 232, 0.07);
+  --skeleton-mid: rgba(242, 239, 232, 0.15);
+
+  color-scheme: dark;
+}
+
+/* ---------- 基础排版 ---------- */
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+  }
+
+  /* 数字一律等宽，避免滚动与计时时字宽抖动 */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 键盘焦点可见，鼠标点击不显示焦点环 */
+  :focus-visible {
+    outline: 2px solid var(--pen);
+    outline-offset: 2px;
+  }
+}

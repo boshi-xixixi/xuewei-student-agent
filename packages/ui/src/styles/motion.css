@@ -1,0 +1,237 @@
+/*
+ * 学委 · 动效库
+ * 只动 transform / opacity / clip-path / background-position，不触发布局重排。
+ * 缓动与时长一律引用 theme.css 的 token，禁止在业务样式里写死数值。
+ *
+ * 这里只保留 Web 端实际用到的动效。移动端专属的动效（录音波形、通知横幅侧滑）
+ * 不在 Web 端落地，需要时再从设计规范 7.2 清单里补。
+ */
+
+/* ========== 进场：淡入上浮 ========== */
+.enter {
+  opacity: 0;
+  animation: xw-fade-up var(--dur-base) var(--ease-out) forwards;
+  /* 最多错峰 5 项，避免长列表后续内容迟迟不出现。 */
+  animation-delay: calc(min(var(--i, 0), 4) * var(--stagger));
+}
+@keyframes xw-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* 缩放进场：指标卡 */
+.enter-scale {
+  opacity: 0;
+  animation: xw-scale-in var(--dur-base) var(--ease-out) forwards;
+  animation-delay: calc(min(var(--i, 0), 4) * var(--stagger));
+}
+@keyframes xw-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ========== 荧光笔：主动提醒的视觉母题 ========== */
+.highlighter {
+  position: relative;
+  isolation: isolate;
+}
+.highlighter::after {
+  content: "";
+  position: absolute;
+  inset: 0 -4px;
+  background: var(--amber);
+  border-radius: 2px;
+  z-index: -1;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.highlighter.is-on::after,
+.highlighter:hover::after {
+  transform: scaleX(1);
+}
+
+/*
+ * 提醒卡的琥珀底：入场延迟 300ms 后从左到右划入。
+ * 底色由这个伪元素承担，卡片本身保持透明，划入过程中文字始终可读。
+ */
+.amber-sweep {
+  position: relative;
+  isolation: isolate;
+}
+.amber-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--amber);
+  border-radius: inherit;
+  z-index: -1;
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: xw-amber-sweep var(--dur-slow) var(--ease-out) 300ms forwards;
+}
+@keyframes xw-amber-sweep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ========== 按钮：按压 + 涟漪 ========== */
+.pressable {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform var(--dur-instant) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-in-out),
+    border-color var(--dur-fast) var(--ease-in-out),
+    color var(--dur-fast) var(--ease-in-out);
+}
+.pressable:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.pressable::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transform: scale(0);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.pressable:active:not(:disabled)::after {
+  animation: xw-ripple var(--dur-slow) var(--ease-out);
+}
+@keyframes xw-ripple {
+  0% {
+    opacity: 0.18;
+    transform: scale(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+/* ========== 卡片：悬停微抬（全站唯一允许的阴影） ========== */
+.lift {
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-in-out);
+}
+.lift:hover {
+  transform: translate3d(0, -1px, 0);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-lift);
+}
+
+/* ========== 骨架屏 ========== */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-from) 0%,
+    var(--skeleton-mid) 50%,
+    var(--skeleton-from) 100%
+  );
+  background-size: 200% 100%;
+  animation: xw-shimmer 1.4s linear infinite;
+  border-radius: 4px;
+}
+@keyframes xw-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* 竖条生长：时间轴连线、提醒卡左侧竖条 */
+.line-grow {
+  transform-origin: top;
+  animation: xw-grow-y var(--dur-slow) var(--ease-out) forwards;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+@keyframes xw-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* ========== 呼吸脉冲：正在上课的状态点 ========== */
+.breathe {
+  animation: xw-breathe 1.6s var(--ease-in-out) infinite;
+}
+@keyframes xw-breathe {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+}
+
+/* ========== 字幕：逐句上浮 ========== */
+.caption-enter {
+  opacity: 0;
+  animation: xw-caption var(--dur-base) var(--ease-out) forwards;
+}
+@keyframes xw-caption {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* ========== 导航指示器 ========== */
+.nav-indicator {
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+
+/* ========== 无障碍：尊重系统「减少动态效果」 ========== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .enter,
+  .enter-scale,
+  .caption-enter {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .amber-sweep::before,
+  .highlighter::after {
+    transform: scaleX(1) !important;
+  }
+}

@@ -1,0 +1,10 @@
+packages:
+  - "apps/web-student"
+  - "apps/web-admin"
+  - "packages/*"
+
+# 只放行确实需要执行构建脚本的依赖，其余一律不跑 postinstall，降低供应链风险
+onlyBuiltDependencies:
+  - "@tailwindcss/oxide"
+  - "esbuild"
+  - "turbo"

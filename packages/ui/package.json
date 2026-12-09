@@ -1,0 +1,38 @@
+{
+  "name": "@xuewei/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "学委 · Web 端共享设计 token 与基础组件",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles/index.css",
+    "./motion.css": "./src/styles/motion.css",
+    "./lib/theme": "./src/lib/theme.ts",
+    "./lib/cn": "./src/lib/cn.ts",
+    "./components/icon": "./src/components/icon.tsx",
+    "./components/button": "./src/components/button.tsx",
+    "./motion/primitives": "./src/motion/primitives.tsx"
+  },
+  "dependencies": {
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "tailwind-merge": "3.7.3"
+  },
+  "peerDependencies": {
+    "lucide-react": "^1.87.0",
+    "motion": "^14.14.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

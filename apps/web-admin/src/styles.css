@@ -1,0 +1,28 @@
+/*
+ * 管理端样式入口。
+ * 设计 token 与动效类全部来自 @xuewei/ui，业务侧不写死色值与缓动。
+ */
+@import "@xuewei/ui/styles.css";
+
+/* Tailwind v4 需要显式扫描 workspace 内的组件源码 */
+@source "../../../packages/ui/src";
+
+/* 键盘跳转正文：平时移出视口，获得焦点时出现在左上角 */
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 12px;
+  z-index: 100;
+  transform: translateY(-160%);
+  border-radius: 6px;
+  background: var(--pen);
+  color: var(--on-pen);
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.skip-link:focus {
+  transform: translateY(0);
+}

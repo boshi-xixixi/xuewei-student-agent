@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 与完整学委图标边缘的暖米色背景一致，避免透明前景外出现色差 -->
+    <color name="ic_launcher_background">#F4E4D1</color>
+</resources>

@@ -1,0 +1,6 @@
+/*
+ * 学委 · 样式入口
+ * 业务侧只需 import "@xuewei/ui/styles.css"，即可拿到 token、基础排版与全部动效类。
+ */
+@import "./theme.css";
+@import "./motion.css";

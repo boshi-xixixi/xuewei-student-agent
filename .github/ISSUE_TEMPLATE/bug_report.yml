@@ -1,0 +1,60 @@
+name: 缺陷反馈
+description: 报告可复现的问题；安全漏洞请按 SECURITY.md 私下提交
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: 请先搜索已有 Issue。不要填写密码、令牌、真实用户姓名、录音原文或其他个人数据。
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 实际发生了什么？你期望发生什么？
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开……
+        2. 点击……
+        3. 看到……
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本或提交哈希
+      placeholder: 例如 main@abc1234 / Docker 本地构建
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 使用端
+      multiple: true
+      options:
+        - 学生 Web
+        - 管理 Web
+        - Android
+        - iOS
+        - API / Worker
+        - Docker / 部署
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 日志或截图
+      description: 请先脱敏；不要粘贴 .env、Authorization 请求头或完整用户数据。
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 确认
+      options:
+        - label: 我已搜索现有 Issue，且没有包含密钥或真实个人数据。
+          required: true

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">学委 · 今日学习</string>
+    <string name="widget_description">快速查看下一节课和最近要做的作业，点击进入学委。</string>
+</resources>

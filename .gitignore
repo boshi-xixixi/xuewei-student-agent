@@ -1,0 +1,60 @@
+# ---- Node / 前端 ----
+node_modules/
+dist/
+.turbo/
+*.local
+
+# ---- Python / 后端 ----
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# ---- Flutter / 移动端 ----
+apps/mobile/build/
+apps/mobile/.dart_tool/
+apps/mobile/.flutter-plugins
+apps/mobile/.flutter-plugins-dependencies
+apps/mobile/android/.gradle/
+apps/mobile/android/build/
+apps/mobile/android/app/build/
+apps/mobile/android/local.properties
+apps/mobile/ios/Pods/
+apps/mobile/ios/.symlinks/
+apps/mobile/ios/Flutter/Flutter.podspec
+*.iml
+
+# ---- 密钥与本地配置：绝不入库 ----
+.env
+.env.*
+!.env.example
+
+# 账号密码、登录信息等本地私密记录（用户自行维护，不入库）
+账号与登录信息.md
+*账号*密码*
+
+# 真实用户上传、临时文件、备份与安装包：禁止提交或随源码包分发
+services/api/var/
+**/var/uploads/
+*.apk
+*.aab
+*.ipa
+*.dump
+*.dump.gz
+*.sql
+*.sql.gz
+backups/
+services/api/.pytest_cache/
+
+# ---- 系统 ----
+.DS_Store
+
+# ---- 工具生成的分享包与临时工作状态，不入库 ----
+.trae-html-share-packages/
+.superpowers/
+scripts/workbench-data/*.tmp
+scripts/workbench-data/.mutation.lock
+# 工作台任务与动态属于本机运行状态，不作为源码或正式审计记录提交
+scripts/workbench-data/tasks.json
+scripts/workbench-data/activities.json
