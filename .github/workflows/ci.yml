@@ -15,8 +15,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
-        with:
-          version: 11.9.0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -68,9 +66,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends poppler-utils libreoffice-writer libreoffice-impress libreoffice-calc fonts-noto-cjk ffmpeg
-      - name: 同步 Python 依赖
+      - name: 同步 Python 依赖与测试工具
         working-directory: services/api
-        run: uv sync --frozen
+        run: uv sync --frozen --extra dev
       - name: 启用 pgvector 扩展
         env:
           PGPASSWORD: xuewei_test_password

@@ -6,10 +6,14 @@ import 'package:xuewei_mobile/data/remote/dto_mappers.dart';
 
 void main() {
   test('DdlDtoX 正确映射完成状态、来源和可空截止时间', () {
+    // 按运行环境的本地时区构造 23:59，再转成后端使用的 UTC ISO 字符串，
+    // 避免测试在 UTC CI 上把固定的 15:59Z 与本地 20:59 错配。
+    final referenceNow = DateTime(2026, 12, 10, 20, 59);
+    final localDue = DateTime(2026, 12, 10, 23, 59);
     final pending = <String, dynamic>{
       'id': 'ddl-1',
       'title': '提交作业',
-      'due_at': '2026-12-10T15:59:00Z',
+      'due_at': localDue.toUtc().toIso8601String(),
       'course_id': null,
       'hardness': 'hard',
       'status': 'pending',
@@ -21,8 +25,7 @@ void main() {
     expect(pending.priority.name, 'hard');
     expect(pending.source.name, 'notice');
     expect(pending.dueAt?.isUtc, isFalse); // 已转本地时间
-    // 15:59Z = 北京时间 23:59，当天 20:59 时还剩 3 小时。
-    expect(pending.remainingLabel(DateTime(2026, 12, 10, 20, 59)), '还剩 3 小时');
+    expect(pending.remainingLabel(referenceNow), '还剩 3 小时');
 
     final done = <String, dynamic>{
       'id': 'ddl-2',
