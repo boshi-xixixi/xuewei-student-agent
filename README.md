@@ -169,7 +169,7 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 
 当前更适合个人、技术团队、课程实验和私有化部署评估。学校或生产环境使用前，请完成安全、隐私、备份恢复、容量和真实设备验收。
 
-本次开源整理已验证后端 114 项测试、Web 114 项测试、Flutter 124 项测试、三端类型/静态检查、Web 生产构建和 Android Debug APK 构建；密钥扫描未发现暂存提交中的泄漏。**Docker 镜像构建、Compose 首次启动和全新数据库迁移尚未在本机完成实测**，因此首个 Release 应标记为 alpha/preview，而不是“一键部署已验证”。
+本次开源整理已验证后端 114 项测试、Web 114 项测试、Flutter 124 项测试、三端类型/静态检查、Web 生产构建和 Android Debug APK 构建；密钥扫描未发现公开提交中的泄漏。Docker Compose 冒烟已在 GitHub Actions 的干净 Ubuntu 环境通过，覆盖镜像构建、全新数据库迁移、管理员登录、学生端/管理端页面和 Worker 健康检查（[运行记录](https://github.com/boshi-xixixi/xuewei-student-agent/actions/runs/48241520830)）。真实外部 AI/ASR、推送、真机和高并发仍需按上面的边界自行验收。
 
 ## 参与贡献
 
