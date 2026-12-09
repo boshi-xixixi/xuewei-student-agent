@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Web 类型、测试、构建与 Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm lint
+
+  backend:
+    name: 后端测试（PostgreSQL + pgvector）
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: xuewei
+          POSTGRES_PASSWORD: xuewei_test_password
+          POSTGRES_DB: xuewei_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U xuewei -d xuewei_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      TEST_DATABASE_URL: postgresql+asyncpg://xuewei:xuewei_test_password@127.0.0.1:5432/xuewei_test
+      REDIS_URL: redis://127.0.0.1:6379/0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.7.12"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 安装系统文档解析依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils libreoffice-writer libreoffice-impress libreoffice-calc fonts-noto-cjk ffmpeg
+      - name: 同步 Python 依赖
+        working-directory: services/api
+        run: uv sync --frozen
+      - name: 启用 pgvector 扩展
+        env:
+          PGPASSWORD: xuewei_test_password
+        run: psql -h 127.0.0.1 -U xuewei -d xuewei_test -c "CREATE EXTENSION IF NOT EXISTS vector"
+      - name: Ruff
+        working-directory: services/api
+        run: uv run ruff check app tests
+      - name: Pytest
+        working-directory: services/api
+        run: uv run pytest -q
+
+  flutter:
+    name: Flutter 分析与测试
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.50.1"
+          cache: true
+      - working-directory: apps/mobile
+        run: flutter pub get
+      - working-directory: apps/mobile
+        run: flutter analyze --no-pub
+      - working-directory: apps/mobile
+        run: flutter test --no-pub

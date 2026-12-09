@@ -4,7 +4,7 @@
 > 后端 FastAPI，学生 Web / 管理端 React，移动端 Flutter。代码采用 **AGPL-3.0**。
 
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](./LICENSE)
-[![Status: preview](https://img.shields.io/badge/status-preview-orange.svg)](#项目状态)
+[![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)](#项目状态)
 
 这是社区源码预览版，不是学校官方系统，也不是已经完成大规模真实用户验收的生产服务。
 
@@ -166,6 +166,8 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 - 所有浏览器、深色模式、iOS 真机和厂商 Android 后台策略。
 
 当前更适合个人、技术团队、课程实验和私有化部署评估。学校或生产环境使用前，请完成安全、隐私、备份恢复、容量和真实设备验收。
+
+本次开源整理已验证后端 114 项测试、Web 114 项测试、Flutter 124 项测试、三端类型/静态检查、Web 生产构建和 Android Debug APK 构建；密钥扫描未发现暂存提交中的泄漏。**Docker 镜像构建、Compose 首次启动和全新数据库迁移尚未在本机完成实测**，因此首个 Release 应标记为 alpha/preview，而不是“一键部署已验证”。
 
 ## 参与贡献
 
